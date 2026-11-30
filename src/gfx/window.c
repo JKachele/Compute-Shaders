@@ -40,6 +40,9 @@ GLFWwindow *win_init(const char *title, int width, int height) {
         glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 5);
         glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
+        // Disable window resizing (Comment out to enable again)
+        glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
+
         // Create window
         WindowWidth = width;
         WindowHeight = height;

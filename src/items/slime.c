@@ -33,7 +33,7 @@ static void calcPositions(vec4s pos[], int numSlime, float maxDist) {
                 float angle = randf(0.0, PI2);
                 p.x = dist * cos(angle);
                 p.y = dist * sin(angle);
-                pos[i] = (vec4s){p.x, p.y, angle, 0.0};
+                pos[i] = (vec4s){p.x, p.y, angle - PI, 0.0};
         }
 }
 
@@ -59,7 +59,12 @@ static void blurTrails(struct slimeData *data, uint tex, float dt) {
 }
 
 static void updateSlime(struct item *self, struct camera cam, float dt) {
+        if (!self->updateEnable) { return; }
+
         struct slimeData *data = (struct slimeData*)self->data;
+
+        glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, data->setBuf);
+        glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(struct slimeSettings), &data->settings);
 
         // Difuse and fade out trails
         blurTrails(data, self->textures.textures[0], dt);
@@ -67,7 +72,6 @@ static void updateSlime(struct item *self, struct camera cam, float dt) {
         shader_use(data->slimeCS);
         shader_setFloat(data->slimeCS, "deltaT", dt);
         shader_setFloat(data->slimeCS, "time", glfwGetTime());
-        shader_setFloat(data->slimeCS, "speed", data->speed);
         shader_setVec4(data->slimeCS, "winSize", cam.viewSize);
         glBindImageTexture(0, self->textures.textures[0], 0, GL_FALSE, 0,
                         GL_READ_WRITE, GL_RGBA32F);
@@ -108,11 +112,18 @@ struct item item_slimeInit(void) {
         GLuint bufSize = data->count * sizeof(vec4s);
 
         data->pos = malloc(bufSize);
-        calcPositions(data->pos, data->count, 100);
+        calcPositions(data->pos, data->count, 200);
 
-        data->speed = 50.0f;
         data->diffuseRate = 5.0;
         data->decayRate = 0.1;
+
+        struct slimeSettings settings;
+        settings.moveSpeed = 50.0f;
+        settings.turnSpeed = 5;
+        settings.sensorAngle = 30;
+        settings.sensorOffset = 30;
+        settings.sensorSize = 1;
+        data->settings = settings;
 
         uint posBuf;
         glCreateBuffers(1, &posBuf);
@@ -120,6 +131,13 @@ struct item item_slimeInit(void) {
         glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, posBuf);
         glBufferData(GL_SHADER_STORAGE_BUFFER, bufSize,
                         data->pos[0].raw, GL_DYNAMIC_DRAW);
+
+        uint setBuf;
+        glCreateBuffers(1, &setBuf);
+        data->setBuf = setBuf;
+        glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, setBuf);
+        glBufferData(GL_SHADER_STORAGE_BUFFER, sizeof(struct slimeSettings),
+                        &data->settings, GL_DYNAMIC_DRAW);
 
         float vertices[] = {
                 -0.5f, -0.5f,  0.0f, 0.0f,

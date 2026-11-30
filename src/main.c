@@ -20,17 +20,25 @@ float ViewWidth;
 float ViewHeight;
 
 void imguiRender(struct renderer *renderer) {
-                imgui_newFrame();
-                imgui_showDemoWindow();
-
-                imgui_startRender();
-
-                imgui_text("FPS: %.1f", renderer->fps);
-                imgui_seperator();
                 struct slimeData *slime = renderer->items[0].data;
-                imgui_dragFloat("Speed", &slime->speed, 1, 0, 1000);
-                imgui_dragFloat("Diffuse", &slime->diffuseRate, 0.01, 0, 20);
-                imgui_dragFloat("Decay", &slime->decayRate, 0.001, 0, 0.5);
+
+                imgui_newFrame();
+                // imgui_showDemoWindow();
+                imgui_startRender();
+                imgui_text("FPS: %.1f", renderer->avgFps);
+
+                imgui_seperatorText("Slime");
+                imgui_pushItemWidth(-100);
+                imgui_checkbox("Update Enable", &renderer->items[0].updateEnable);
+                imgui_dragFloat("Diffuse", &slime->diffuseRate, 0.01, 0, 20, "%.2f");
+                imgui_dragFloat("Decay", &slime->decayRate, 0.001, 0, 0.5, "%.3f");
+                imgui_seperatorText("Slime Settings");
+                imgui_dragFloat("Move Speed", &slime->settings.moveSpeed, 1, 0, 1000, "%.0f");
+                imgui_dragFloat("Turn Speed", &slime->settings.turnSpeed, 1, 0, 1000, "%.0f");
+                imgui_dragFloat("Sensor Angle", &slime->settings.sensorAngle, 1, 0, 120, "%.0f");
+                imgui_dragFloat("Sensor Offset", &slime->settings.sensorOffset, 1, 0, 1000, "%.0f");
+                imgui_dragInt("Sensor Size", &slime->settings.sensorSize, 1, 0, 10, "%d");
+                imgui_popItemWidth();
 
                 imgui_finishRender();
 }
@@ -49,17 +57,16 @@ int main(int argc, char *argv[]) {
 
         // Main Rendering Loop
         while (!glfwWindowShouldClose(window)) {
+                // Get frame time
                 float currentFrame = glfwGetTime();
                 deltaTime = currentFrame - lastFrame;
                 lastFrame = currentFrame;
-
-                // Update Camera
-                cam_update(&renderer.camera, ViewWidth, ViewHeight, WindowWidth, WindowHeight);
 
                 // User Inputs
                 win_processInput(window, deltaTime, &renderer.camera);
 
                 // Update
+                cam_update(&renderer.camera, ViewWidth, ViewHeight, WindowWidth, WindowHeight);
                 render_update(&renderer, deltaTime);
 
                 // Rendering

@@ -63,7 +63,7 @@ void imgui_showDemoWindow(void) {
         ImGui::ShowDemoWindow();
 }
 
-// Wigdets
+/******************************** Layout ********************************/
 void imgui_seperator(void) {
         ImGui::Separator();
 }
@@ -72,6 +72,27 @@ void imgui_seperatorText(const char *label) {
         ImGui::SeparatorText(label);
 }
 
+void imgui_sameLine(void) {
+        ImGui::SameLine();
+}
+
+bool imgui_treeNode(const char *label) {
+        return ImGui::TreeNode(label);
+}
+
+void imgui_treePop(void) {
+        ImGui::TreePop();
+}
+
+void imgui_pushItemWidth(float width) {
+        ImGui::PushItemWidth(width);
+}
+
+void imgui_popItemWidth(void) {
+        ImGui::PopItemWidth();
+}
+
+/******************************** Widgets ********************************/
 void imgui_text(const char *fmt, ...) {
         va_list args;
         va_start(args, fmt);
@@ -79,7 +100,16 @@ void imgui_text(const char *fmt, ...) {
         va_end(args);
 }
 
-void imgui_dragFloat(const char *label, float *v, float speed, float min, float max) {
-        ImGui::DragFloat(label, v, speed, min, max);
+void imgui_checkbox(const char *label, bool *v) {
+        ImGui::Checkbox(label, v);
+}
+
+void imgui_dragInt(const char *label, int *v, float speed, int min, int max, const char *format) {
+        ImGui::DragInt(label, v, speed, min, max, format);
+}
+
+void imgui_dragFloat(const char *label, float *v, float speed,
+                float min, float max, const char *format) {
+        ImGui::DragFloat(label, v, speed, min, max, format);
 }
 

@@ -10,12 +10,23 @@
 
 #include "item.h"
 
+struct slimeSettings {
+        float moveSpeed;
+        float turnSpeed;
+        float sensorAngle;
+        float sensorOffset;
+        int sensorSize;
+        float padding[3];
+};
+
 struct slimeData {
         int count;
         vec4s *pos;
-        float speed;
         float pointSize;
         uint posBuf;
+
+        struct slimeSettings settings;
+        uint setBuf;
 
         uint tempTexture;
         float diffuseRate;

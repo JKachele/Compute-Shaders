@@ -18,7 +18,10 @@ struct renderer {
         int numItems;
         struct item *items;
         struct font font;
+
+        float dt;
         float fps;
+        float avgFps;
 };
 
 struct renderer render_init(float winWidth, float winHeight);

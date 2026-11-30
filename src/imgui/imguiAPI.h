@@ -35,10 +35,20 @@ void imgui_shutdown(void);
 void imgui_showDemoWindow(void);
 
 // Wigdets
+/******************************** Layout ********************************/
 void imgui_seperator(void);
 void imgui_seperatorText(const char *label);
+void imgui_sameLine(void);
+bool imgui_treeNode(const char *label);
+void imgui_treePop(void);
+void imgui_pushItemWidth(float width);
+void imgui_popItemWidth(void);
+/******************************** Widgets ********************************/
 void imgui_text(const char *fmt, ...);
-void imgui_dragFloat(const char *label, float *v, float speed, float min, float max);
+void imgui_checkbox(const char *label, bool *v);
+void imgui_dragInt(const char *label, int *v, float speed, int min, int max, const char *format);
+void imgui_dragFloat(const char *label, float *v, float speed,
+                float min, float max, const char *format);
 
 #ifdef __cplusplus
 }

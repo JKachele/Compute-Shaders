@@ -17,6 +17,9 @@
 struct renderer render_init(float winWidth, float winHeight) {
         struct renderer renderer;
 
+        // Initalize camera
+        renderer.camera = cam_init(winWidth, winHeight);
+
         renderer.numItems = 1;
         renderer.items = calloc(renderer.numItems, sizeof(struct item));
 
@@ -33,8 +36,15 @@ struct renderer render_init(float winWidth, float winHeight) {
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-        // Initalize camera
-        renderer.camera = cam_init(winWidth, winHeight);
+        // Update all items once to initialize rendering
+        for (int i = 0; i < renderer.numItems; i++) {
+                if (renderer.items[i].updateFn != NULL) {
+                        bool prevEnable = renderer.items[i].updateEnable;
+                        renderer.items[i].updateEnable = true;
+                        renderer.items[i].updateFn(&renderer.items[i], renderer.camera, 0);
+                        renderer.items[i].updateEnable = prevEnable;
+                }
+        }
 
         return renderer;
 }
@@ -66,7 +76,9 @@ void render_update(struct renderer *self, float dt) {
                         self->items[i].updateFn(&self->items[i], self->camera, dt);
                 }
         }
-        self->fps = calcFPS(dt);
+        self->dt = dt;
+        self->fps = 1.0/dt;
+        self->avgFps = calcFPS(dt);
 }
 
 // Render vertex and element objects using shaders

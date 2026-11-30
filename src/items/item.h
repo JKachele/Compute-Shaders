@@ -30,6 +30,7 @@ struct item {
         float *angle;
         vec3s *axis;
 
+        bool updateEnable;
         void *data;     // Any item type specific data
 
         void (*updateFn)(struct item*, struct camera, float dt);

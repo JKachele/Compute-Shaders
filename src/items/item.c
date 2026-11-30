@@ -11,7 +11,7 @@
 void item_setNumCopies(struct item *self, int copies) {
         self->numCopies = copies;
         self->pos    = malloc(copies * sizeof(vec3s));
-        self->scale   = malloc(copies * sizeof(float));
+        self->scale   = malloc(copies * sizeof(vec3s));
         self->angle  = malloc(copies * sizeof(float));
         self->axis = malloc(copies * sizeof(vec3s));
 }
