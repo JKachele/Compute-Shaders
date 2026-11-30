@@ -21,6 +21,7 @@ float ViewHeight;
 
 void imguiRender(struct renderer *renderer) {
                 struct slimeData *slime = renderer->items[0].data;
+                struct slimeSettings *settings = &slime->settings;
 
                 imgui_newFrame();
                 // imgui_showDemoWindow();
@@ -33,11 +34,11 @@ void imguiRender(struct renderer *renderer) {
                 imgui_dragFloat("Diffuse", &slime->diffuseRate, 0.01, 0, 20, "%.2f");
                 imgui_dragFloat("Decay", &slime->decayRate, 0.001, 0, 0.5, "%.3f");
                 imgui_seperatorText("Slime Settings");
-                imgui_dragFloat("Move Speed", &slime->settings.moveSpeed, 1, 0, 1000, "%.0f");
-                imgui_dragFloat("Turn Speed", &slime->settings.turnSpeed, 1, 0, 1000, "%.0f");
-                imgui_dragFloat("Sensor Angle", &slime->settings.sensorAngle, 1, 0, 120, "%.0f");
-                imgui_dragFloat("Sensor Offset", &slime->settings.sensorOffset, 1, 0, 1000, "%.0f");
-                imgui_dragInt("Sensor Size", &slime->settings.sensorSize, 1, 0, 10, "%d");
+                imgui_dragFloat("Move Speed", &settings->moveSpeed, 0.1, 0, 1000, "%.1f");
+                imgui_dragFloat("Turn Speed", &settings->turnSpeed, 0.1, 0, 1000, "%.1f");
+                imgui_dragFloat("Sensor Angle", &settings->sensorAngle, 0.1, 0, 120, "%.1f");
+                imgui_dragFloat("Sensor Offset", &settings->sensorOffset, 0.1, 0, 100, "%.1f");
+                imgui_dragInt("Sensor Size", &settings->sensorSize, 0.1, 1, 3, "%d");
                 imgui_popItemWidth();
 
                 imgui_finishRender();

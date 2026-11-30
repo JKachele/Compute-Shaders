@@ -33,7 +33,7 @@ static void calcPositions(vec4s pos[], int numSlime, float maxDist) {
                 float angle = randf(0.0, PI2);
                 p.x = dist * cos(angle);
                 p.y = dist * sin(angle);
-                pos[i] = (vec4s){p.x, p.y, angle - PI, 0.0};
+                pos[i] = (vec4s){p.x, p.y, angle, 0.0};
         }
 }
 
@@ -77,7 +77,7 @@ static void updateSlime(struct item *self, struct camera cam, float dt) {
                         GL_READ_WRITE, GL_RGBA32F);
 
         // Execute compute shader
-        ivec3s groups = {data->count, 1, 1};
+        ivec3s groups = {(data->count+15) / 16, 1, 1};
         cs_execute(data->slimeCS, groups,
                         GL_SHADER_STORAGE_BARRIER_BIT | GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
 
@@ -108,7 +108,7 @@ struct item item_slimeInit(void) {
         struct slimeData *data = malloc(sizeof(struct slimeData));
         slime.data = data;
 
-        data->count = 25000;
+        data->count = 1000000;
         GLuint bufSize = data->count * sizeof(vec4s);
 
         data->pos = malloc(bufSize);
@@ -119,9 +119,9 @@ struct item item_slimeInit(void) {
 
         struct slimeSettings settings;
         settings.moveSpeed = 50.0f;
-        settings.turnSpeed = 5;
-        settings.sensorAngle = 30;
-        settings.sensorOffset = 30;
+        settings.turnSpeed = 3;
+        settings.sensorAngle = 10;
+        settings.sensorOffset = 10;
         settings.sensorSize = 1;
         data->settings = settings;
 

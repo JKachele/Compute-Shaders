@@ -1,6 +1,6 @@
 #version 450 core
 
-layout (local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
+layout (local_size_x = 16, local_size_y = 1, local_size_z = 1) in;
 
 uniform float deltaT;
 uniform float time;
@@ -79,6 +79,9 @@ void main() {
         uvec3 size = gl_NumWorkGroups * gl_WorkGroupSize;
         uvec3 id = gl_GlobalInvocationID;
         uint idx = id.x + (id.y * size.x) + (id.z * size.x * size.y);
+        if (idx >= slimes.length()) {
+                return;
+        }
 
         ivec2 texSize = imageSize(img);
 
